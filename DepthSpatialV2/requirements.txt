@@ -1,0 +1,10 @@
+flask
+torch
+torchvision
+transformers
+pillow
+opencv-python
+numpy
+timm
+moviepy
+imageio-ffmpeg

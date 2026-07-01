@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>DepthSpatialV2</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+<div class="container">
+    <h1>DepthSpatialV2</h1>
+    <p>AI depth mapping, sky removal, spatial image output, and iOS-style parallax video.</p>
+
+    <div class="card">
+        <form method="POST" enctype="multipart/form-data">
+            <input type="file" name="file" accept="image/*,video/*" required>
+
+            <div class="slider-box">
+                <label>Depth / Motion Strength: <span id="strengthValue">22</span></label>
+                <input type="range" name="spatial_strength" min="5" max="80" value="22"
+                       oninput="document.getElementById('strengthValue').innerText=this.value">
+                <small>Higher = stronger iOS-style camera motion</small>
+            </div>
+
+            <div class="slider-box">
+                <label>Sky Removal Sensitivity: <span id="skyValue">50</span></label>
+                <input type="range" name="sky_sensitivity" min="1" max="100" value="50"
+                       oninput="document.getElementById('skyValue').innerText=this.value">
+            </div>
+
+            <div class="slider-box">
+                <label>Live Image Parallax: <span id="parallaxValue">140</span></label>
+                <input id="liveParallaxSlider" type="range" min="20" max="800" value="140">
+                <small>Updates instantly after image render</small>
+            </div>
+
+            <div class="slider-box">
+                <label>Video AI Frame Step: <span id="frameStepValue">6</span></label>
+                <input type="range" name="frame_step" min="1" max="15" value="6"
+                       oninput="document.getElementById('frameStepValue').innerText=this.value">
+                <small>1 = smoother but slower. 6–8 = fast demo.</small>
+            </div>
+
+            <button type="submit">Generate</button>
+        </form>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+    </div>
+
+    {% if result and result.type == "image" %}
+    <div class="results">
+        <h2>Interactive iOS-Style Image Parallax</h2>
+        <div class="parallax-viewer" id="parallaxViewer">
+            <img class="layer" src="{{ result.full_bg }}" data-depth="0.03">
+            <img class="layer" src="{{ result.background_layer }}" data-depth="0.10">
+            <img class="layer" src="{{ result.middle_layer }}" data-depth="0.25">
+            <img class="layer" src="{{ result.foreground_layer }}" data-depth="0.50">
+        </div>
+    </div>
+
+    <div class="results">
+        <h2>Image Outputs</h2>
+        <div class="grid">
+            <div class="image-card"><h3>Original</h3><img src="{{ result.input }}"></div>
+            <div class="image-card"><h3>No-Sky Preview</h3><img src="{{ result.no_sky_preview }}"></div>
+            <div class="image-card"><h3>Sky Mask</h3><img src="{{ result.sky_mask }}"></div>
+            <div class="image-card"><h3>Depth Map</h3><img src="{{ result.color }}"></div>
+            <div class="image-card"><h3>Left Eye</h3><img src="{{ result.left_eye }}"></div>
+            <div class="image-card"><h3>Right Eye</h3><img src="{{ result.right_eye }}"></div>
+            <div class="image-card"><h3>3D Anaglyph</h3><img src="{{ result.anaglyph }}"></div>
+            <div class="image-card"><h3>Stereo Pair</h3><img src="{{ result.stereo }}"></div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if result and result.type == "video" %}
+    <div class="results">
+        <h2>iOS-Style Parallax Video Output</h2>
+        <video controls preload="metadata">
+            <source src="{{ result.video_output }}" type="video/mp4">
+            Your browser does not support video playback.
+        </video>
+        <br><br>
+        <a href="{{ result.video_output }}" download>Download Processed Video</a>
+    </div>
+    {% endif %}
+</div>
+<script src="{{ url_for('static', filename='js/parallax.js') }}"></script>
+</body>
+</html>
